@@ -18,12 +18,17 @@ const T = {
   levelSub: ['由藍線的一般式，選出平行、垂直的斜率', '設一般式，規劃和藍線平行的路線', '設一般式，規劃和藍線垂直的路線（交會處設轉乘站）', '三條新路線和藍線圍成環狀線'],
   goWord: '通車！', okWord: '通車成功！', bossWord: '環狀線完工，列車繞一圈回到起點了！',
   failWord: { angle: '路線方向不對，施工中斷。', pos: '路線沒有經過車站。' },
-  homeHTML(done, full, built, justDone) {
+  homeHTML(done, full, built, justDone, profile, local) {
     const n = done.filter(Boolean).length;
     return `<div class="hero"><h1>捷運路網規劃局</h1><p>直線就是捷運路線。新路線要和既有的藍線<b>並行</b>，或<b>垂直交會</b>設轉乘站。每完成一關，地圖上就多一條通車路線。</p></div>
       <div class="map card">${miniMap(done, full, justDone)}<div class="mapft"><span>已通車 <b>${n}</b> / 4 條路線</span><span>累計規劃 ${built} 條</span></div>${justDone !== null ? `<div class="toast">新路線通車：${MAPL[justDone].name}</div>` : ''}</div>
       ${this.levelName.map((nm, i) => `<button class="lvl" data-l="${i}"><span class="dot" style="background:${MAPL[i].col}"></span><div><div class="n">${nm}</div><div class="s">${this.levelSub[i]}</div></div><div class="st">${done[i] ? (full[i] ? '★ 全對' : '✓ 通車') : ''}</div></button>`).join('')}
-      <p class="proto">所有關卡都開放；進度存在這支手機。<button id="reset" class="lnk">清除進度</button></p>`;
+      <p class="proto">${profile ? `${esc(profile.seat)} ${esc(profile.name)}・` : ''}所有關卡都開放；${local ? '示範模式，進度存在這支手機。<button id="reset" class="lnk">清除進度</button>' : '進度會自動存檔。'}</p>`;
+  },
+  loginHTML() {
+    return `<div class="hero"><h1>捷運路網規劃局</h1><p>直線就是捷運路線。和既有的藍線<b>並行</b>，或<b>垂直交會</b>設轉乘站，一條一條把路網鋪起來。</p></div>
+      <div class="card login"><label for="seat">班級座號（5 碼）</label><input id="seat" inputmode="numeric" maxlength="5" placeholder="例如 10512" autocomplete="off">
+      <label for="nm">姓名</label><input id="nm" maxlength="10" autocomplete="off"><button class="go" id="go">進站</button><div class="msg no" id="le" style="background:none;padding:6px 0 0"></div></div>`;
   },
   progressHTML(n) {
     const k = Math.min(n, 12);
@@ -33,7 +38,7 @@ const T = {
     q.name = q.name || pick(NAMES);
     const occ = [], items = [], step = q.type === 'boss' ? q.steps[q.step] : null, P = step ? step.P : q.P;
     let body = track(segAttr(q.L), BLUE) + smallStops(q.L);
-    (q.kept || []).forEach((L, i) => body += track(segAttr(L), colOf(built - q.kept.length + i)));
+    (q.kept || []).forEach((L, i) => body += track(segAttr(L), colOf(st.built - q.kept.length + i)));
     (q.kept || []).forEach(L => { const I = inter(L, q.L); if (I) body += xfer(I); });
     const sts = q.type === 'boss' ? [[q.A, 'A 站'], [q.B, 'B 站'], [q.Dp, 'P 站']] : [[q.P, q.name + '站']];
     sts.forEach(([p]) => occ.push(box(p, 22)));
@@ -50,7 +55,7 @@ const T = {
     return `既有藍線 L：${main}<br>新路線經過${q.name}站${P2(q.P)}，和 L ${rel(q.rel)}，用一般式寫出新路線。`;
   },
   animate(svg, J, q, cb) {
-    const P = q.type === 'boss' ? q.steps[q.step].P : q.P, O = originOf(J.line, P), col = J.ok ? colOf(built) : '#b9b2a2';
+    const P = q.type === 'boss' ? q.steps[q.step].P : q.P, O = originOf(J.line, P), col = J.ok ? colOf(st.built) : '#b9b2a2';
     const stEl = [...svg.querySelectorAll('circle')].find(c => +c.getAttribute('r') === 7.5 && c.getAttribute('stroke') === '#1d1d1f');
     grow(svg, J.line, O, (a, b, c, d) => `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${col}" stroke-width="7" stroke-linecap="round" ${J.ok ? '' : 'stroke-dasharray="10 7"'}/>`, 700, g => {
       if (stEl) svg.appendChild(stEl); // 車站蓋在新路線上面
