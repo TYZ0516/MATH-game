@@ -6,8 +6,8 @@
 
 | 用途 | 網址 |
 |---|---|
-| 入口頁（每週遊戲列表） | https://tyz0516.github.io/math-game/ |
-| 12/16 捷運路網（平行與垂直） | https://tyz0516.github.io/math-game/metro/ |
+| 入口頁（每週遊戲列表） | https://tyz0516.github.io/MATH-game/ |
+| 12/16 捷運路網（平行與垂直） | https://tyz0516.github.io/MATH-game/metro/ |
 
 > 網站由 GitHub Pages 從 `main` 分支發布（Settings → Pages → Branch: `main`、資料夾 `/ (root)`）。推送後約 1–2 分鐘更新，瀏覽器按 **Ctrl + F5** 強制重新整理。
 > 網址印在學習單上之後，資料夾名稱就不要再改。
