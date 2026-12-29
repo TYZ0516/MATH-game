@@ -7,6 +7,9 @@
 | 用途 | 網址 |
 |---|---|
 | 入口頁（每週遊戲列表） | https://tyz0516.github.io/MATH-game/ |
+| 12/30 跨年煙火秀（學生） | https://tyz0516.github.io/MATH-game/fireworks/ |
+| 跨年煙火秀・示範版（投影） | https://tyz0516.github.io/MATH-game/fireworks/?teach |
+| **跨年煙火秀・老師後台** | **https://tyz0516.github.io/MATH-game/fireworks/admin.html** |
 | 12/16 捷運路網（學生） | https://tyz0516.github.io/MATH-game/metro/ |
 | 捷運路網・示範版（投影） | https://tyz0516.github.io/MATH-game/metro/?teach |
 | **捷運路網・老師後台** | **https://tyz0516.github.io/MATH-game/metro/admin.html** |
@@ -19,6 +22,7 @@
 ```
 index.html        入口頁：LESSONS 陣列每週新增一筆（最新的放最上面）
 config.js         Firebase 連線設定（math-after-class，各課共用）
+fireworks/        12/30 跨年煙火秀：圓方程式（結構同 metro/，畫面在 fw.js）
 metro/            12/16 捷運路網：平行與垂直線方程式
   index.html      學生頁（?teach 示範版、?demo 不連線的示範模式）
   admin.html      老師後台
@@ -61,3 +65,19 @@ metro/players/{uid}
 ```
 
 錯誤類型：v2p 垂直寫成平行、p2v 平行寫成垂直、swap 對調（取倒數）後沒變號、sign 只變號沒對調、hv 水平線鉛直線搞混、k k 移項沒變號、calc 代入計算錯、pt 點的正負號（環狀線）。
+
+## 跨年煙火秀（fireworks/）
+
+煙火在圓心炸開、炸開的大小是半徑；寫對圓方程式，圓周上的星星就會點亮。不教配方。
+
+| 關卡 | 內容 |
+|---|---|
+| 1 定點發射（4 題） | 給圓心、半徑 → 填 (x ∓ □)² + (y ∓ □)² = □（含圓心在軸上、r = 2√2 這類要平方的） |
+| 2 瞄準星星（3 題） | 給圓心和圓上一點 → r² = Δx² + Δy² |
+| 3 雙星連線（3 題） | 給直徑兩端 → 中點是圓心，圓心到端點的距離平方是 r² |
+| 4 照式施放（4 題） | 給標準式 → 在夜空中點圓心、拖曳白點拉半徑（半徑吸附到 r² 是整數的長度） |
+| 魔王 煙火大秀（3 朵） | 看夜空中的虛線圈寫方程式 |
+
+- 錯誤類型：hsign 圓心正負號、swap 圓心 x y 放反、center 圓心找錯、mid 中點算錯、r2 r 和 r² 搞混、dist 半徑算錯、diam 直徑當半徑、rad 半徑看錯
+- 主畫面夜空：每完成一關多一朵煙火，全對的煙火外圈是金色；五關全過出現「2027 新年快樂」
+- Firebase 路徑 `fireworks/players/{uid}`（安全規則要加 fireworks 區塊，格式同 metro）

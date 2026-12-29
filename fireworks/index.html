@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>跨年煙火秀：圓方程式</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="../config.js"></script>
+<script>
+// 學生版才載入 Firebase；?teach 示範版、?demo 示範模式不連線
+if (!/[?&](teach|demo)\b/.test(location.search) && typeof firebaseConfig !== 'undefined' && firebaseConfig.apiKey)
+  ['app', 'auth', 'database'].forEach(n => document.write('<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-' + n + '-compat.js"><\/script>'));
+</script>
+</head><body><div id="app"></div>
+<!-- core.js：數學、出題、判定、流程、存檔、示範版；fw.js：畫面、動畫、主畫面夜空 -->
+<script src="core.js"></script>
+<script src="fw.js"></script>
+<script>boot();</script>
+</body></html>
