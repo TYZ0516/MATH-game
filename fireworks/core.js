@@ -115,7 +115,7 @@ const KEY = 'fireworks-circle-v1', DBPATH = 'fireworks/players/';
 let cloud = null;
 function save() {
   if (TEACH) return;
-  if (cloud) { cloud.ref.set(Object.assign({}, st, { at: firebase.database.ServerValue.TIMESTAMP })).catch(() => {}); return; }
+  if (cloud) { try { cloud.ref.set(JSON.parse(JSON.stringify(Object.assign({}, st, { at: firebase.database.ServerValue.TIMESTAMP })))).catch(() => {}); } catch (e) {} return; } // 存檔失敗也不能卡住遊戲
   try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {}
 }
 function loadLocal() { try { const d = JSON.parse(localStorage.getItem(KEY)); if (d) st = Object.assign(blank(), d); } catch (e) {} }
@@ -128,7 +128,8 @@ function home() {
   app.querySelectorAll('[data-l]').forEach(b => b.onclick = () => start(+b.dataset.l));
 }
 function start(i) { lv = i; round = 0; stars[i] = 0; if (!TEACH) { st.cur = i; save(); } next(); }
-function next() { Q = gen(lv, round); tried = false; busy = false; inp = initInp(); demoK = 0; draw(); }
+function next() { Q = gen(lv, round) || gen(lv, round); tried = false; busy = false; inp = initInp(); demoK = 0; draw(); toTop(); }
+const toTop = () => { try { if (document.activeElement) document.activeElement.blur(); window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {} }; // 換題後捲回最上面，看得到新的夜空
 function initInp() { return Q.type === 'r' ? { c: null, r2: 0 } : { sx: '−', nx: '', sy: '−', ny: '', r2: '' }; }
 function inputHTML() {
   if (Q.type === 'r') return `<div class="readout" id="ro">${roTxt()}</div><p class="hint">在夜空中點一下放圓心，再拖曳白色圓點拉出半徑。</p>`;
@@ -196,6 +197,7 @@ function fire() {
   const fb = document.getElementById('fb'), c = cur();
   const J = Q.type === 'r' ? judgeR(inp, c) : judgeW(inp, Q, c);
   if (J.bad) { fb.innerHTML = `<div class="msg no">${J.bad}</div>`; return; }
+  if (document.activeElement) document.activeElement.blur(); // 收起手機鍵盤，避免下一個按鈕要按兩次
   busy = true; document.getElementById('go').disabled = true;
   const firstTry = !tried; tried = true;
   if (!TEACH) { st.tries++; if (J.ok) st.ok++; else { const k = J.code || 'other'; st.err[k] = (st.err[k] || 0) + 1; } save(); }
@@ -206,18 +208,18 @@ function after(J, firstTry) {
   if (J.ok) {
     st.built++;
     if (Q.type === 'boss' && Q.step < 2) {
-      fb.innerHTML = `<div class="msg ok">${T.okWord} ${J.msg}</div><button class="go" id="nx">下一朵 →</button>`;
-      document.getElementById('nx').onclick = () => { Q.kept.push(J.ans); Q.step++; tried = false; busy = false; inp = initInp(); draw(); };
+      fb.innerHTML = `<div class="msg ok">${T.okWord} ${J.msg}</div><button class="go" id="next">下一朵 →</button>`;
+      document.getElementById('next').onclick = () => { Q.kept.push(J.ans); Q.step++; tried = false; busy = false; inp = initInp(); draw(); toTop(); };
       return;
     }
     if (firstTry) stars[lv]++;
     const last = round + 1 >= LEVELS[lv].rounds;
     if (Q.type === 'boss') { Q.kept.push(J.ans); T.finale(document.querySelector('#board svg'), Q); }
-    fb.innerHTML = `<div class="msg ok">${Q.type === 'boss' ? T.bossWord : T.okWord} ${J.msg}</div><button class="go" id="nx">${last ? '完成這一關 ✓' : '下一題 →'}</button>`;
-    document.getElementById('nx').onclick = () => { if (last) { if (TEACH) { lv = (lv + 1) % NL; start(lv); return; } if (!st.done[lv]) justDone = lv; st.done[lv] = 1; if (stars[lv] >= LEVELS[lv].rounds) st.full[lv] = 1; st.cur = Math.min(lv + 1, NL - 1); save(); home(); } else { round++; next(); } };
+    fb.innerHTML = `<div class="msg ok">${Q.type === 'boss' ? T.bossWord : T.okWord} ${J.msg}</div><button class="go" id="next">${last ? '完成這一關 ✓' : '下一題 →'}</button>`;
+    const nxb = document.getElementById('next'); nxb.onclick = () => { if (last) { if (TEACH) { lv = (lv + 1) % NL; start(lv); return; } if (!st.done[lv]) justDone = lv; st.done[lv] = 1; if (stars[lv] >= LEVELS[lv].rounds) st.full[lv] = 1; st.cur = Math.min(lv + 1, NL - 1); save(); home(); } else { round++; next(); } };
   } else {
     fb.innerHTML = `<div class="msg no">${T.failWord[J.kind] || ''}${J.msg}</div><button class="go alt" id="ag">修改後再試一次</button>`;
-    document.getElementById('ag').onclick = () => { busy = false; draw(); };
+    document.getElementById('ag').onclick = () => { busy = false; draw(); toTop(); };
   }
 }
 /* ---------- 動畫工具 ---------- */

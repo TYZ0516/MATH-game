@@ -77,13 +77,19 @@ const T = {
     const a = J.ans, fx = svg.querySelector('#fx'), col = J.ok ? COLS[(q.type === 'boss' ? q.step : st.built) % COLS.length] : '#8c93b8', rr = Math.sqrt(a.r2) * U, cx = X(a.h), cy = Y(a.k);
     const pv = svg.querySelector('#pv'); if (pv) pv.innerHTML = '';
     tween(550, t => { const y = S - (S - cy) * (1 - (1 - t) ** 2); fx.innerHTML = `<line x1="${cx}" y1="${Math.min(S, y + 40)}" x2="${cx}" y2="${y}" stroke="#ffd166" stroke-width="2" opacity=".6"/><circle cx="${cx}" cy="${y}" r="3.5" fill="#fff"/>`; }, () => {
-      const N = 40, ps = [...Array(N)].map((_, i) => ({ a: i / N * Math.PI * 2, c: J.ok ? COLS[i % COLS.length] : col }));
-      tween(750, t => { const e = 1 - (1 - t) ** 3;
-        fx.innerHTML = ps.map(p => { const x = cx + Math.cos(p.a) * rr * e, y = cy + Math.sin(p.a) * rr * e + 6 * t * t; return `<line x1="${cx + Math.cos(p.a) * rr * e * .7}" y1="${cy + Math.sin(p.a) * rr * e * .7}" x2="${x}" y2="${y}" stroke="${p.c}" stroke-width="2" stroke-linecap="round" opacity="${1 - t * .3}"/>`; }).join('') + `<circle cx="${cx}" cy="${cy}" r="${6 * (1 - t)}" fill="#fff"/>`;
+      const N = 48, ps = [...Array(N)].map((_, i) => ({ a: i / N * Math.PI * 2, c: J.ok ? COLS[i % COLS.length] : col, w: .9 + Math.random() * .2 }));
+      // 第一段：散開（1.1 秒）
+      tween(1100, t => { const e = 1 - (1 - t) ** 3;
+        fx.innerHTML = ps.map(p => { const d = rr * e * p.w, x = cx + Math.cos(p.a) * d, y = cy + Math.sin(p.a) * d + 4 * t * t; return `<line x1="${cx + Math.cos(p.a) * d * .72}" y1="${cy + Math.sin(p.a) * d * .72}" x2="${x}" y2="${y}" stroke="${p.c}" stroke-width="2.2" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="2.2" fill="${p.c}"/>`; }).join('') + `<circle cx="${cx}" cy="${cy}" r="${8 * (1 - t)}" fill="#fff"/>`;
       }, () => {
-        fx.innerHTML = ring(a.h, a.k, a.r2, col, `stroke-width="3" ${J.ok ? 'filter="url(#glow)"' : 'stroke-dasharray="6 5" opacity=".8"'}`);
         svg.querySelectorAll('.star').forEach(s => { const x = +s.dataset.x, y = +s.dataset.y; if ((x - a.h) ** 2 + (y - a.k) ** 2 === a.r2) s.classList.add('lit'); });
-        if (J.ok) { sparkle(svg, cx, cy, rr); setTimeout(cb, 500); } else cb();
+        if (J.ok) sparkle(svg, cx, cy, rr);
+        // 第二段：火花停留、慢慢往下飄、閃爍淡出（1.6 秒），同時浮出光圈
+        const fin = ring(a.h, a.k, a.r2, col, `stroke-width="3" ${J.ok ? 'filter="url(#glow)"' : 'stroke-dasharray="6 5"'}`);
+        tween(1600, t => {
+          fx.innerHTML = `<g opacity="${J.ok ? Math.min(1, t * 1.6) : .8 * Math.min(1, t * 2)}">${fin}</g>` + ps.map((p, i) => { const d = rr * p.w * (1 + .06 * t), x = cx + Math.cos(p.a) * d, y = cy + Math.sin(p.a) * d + 4 + 22 * t * t, tw = (i + Math.floor(t * 12)) % 3 ? 1 : .35;
+            return `<circle cx="${x}" cy="${y}" r="${3.2 * (1 - t) + .6}" fill="${p.c}" opacity="${(1 - t * .85) * tw}"/>`; }).join('');
+        }, () => { fx.innerHTML = fin.replace('<circle', `<circle opacity="${J.ok ? 1 : .8}"`); cb(); });
       });
     });
   },
@@ -92,7 +98,7 @@ const T = {
 function sparkle(svg, cx, cy, rr) {
   const g = document.createElementNS(NS, 'g'); svg.appendChild(g);
   const ps = [...Array(26)].map(() => ({ a: Math.random() * Math.PI * 2, d: rr * (.3 + Math.random() * .9), c: COLS[Math.floor(Math.random() * COLS.length)] }));
-  tween(900, t => { g.innerHTML = ps.map(p => `<circle cx="${cx + Math.cos(p.a) * p.d * t}" cy="${cy + Math.sin(p.a) * p.d * t + 14 * t * t}" r="${2.2 * (1 - t) + .3}" fill="${p.c}"/>`).join(''); }, () => g.remove());
+  tween(1800, t => { const e = 1 - (1 - t) ** 2; g.innerHTML = ps.map(p => `<circle cx="${cx + Math.cos(p.a) * p.d * e}" cy="${cy + Math.sin(p.a) * p.d * e + 20 * t * t}" r="${2.4 * (1 - t) + .3}" fill="${p.c}" opacity="${1 - t * .8}"/>`).join(''); }, () => g.remove());
 }
 /* ---------- 主畫面夜空：每完成一關多一朵煙火 ---------- */
 const SLOTS = [[60, 70, 26], [150, 52, 32], [250, 64, 28], [100, 128, 24], [215, 122, 30]];
