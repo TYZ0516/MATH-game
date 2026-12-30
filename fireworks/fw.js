@@ -1,6 +1,10 @@
 /* ========== 跨年煙火秀：畫面、動畫、主畫面夜空 ========== */
 const COLS = ['#ff5d8f', '#ffd166', '#4cc9f0', '#9b5de5', '#06d6a0'];
 const LVCOL = ['#ff5d8f', '#4cc9f0', '#06d6a0', '#9b5de5', '#ffd166'];
+/* 半徑標籤：放在圓的正上方（拖曳點在右邊、圓心坐標在下方，都不會擋到）；太靠上緣時改放圓內上方。根號橫線蓋住整個根號內的數 */
+const rLab = (x, yTop, r2) => { const t = sqrtTxt(r2), i = t.indexOf('√'), y = yTop - 10 < 16 ? yTop + 22 : yTop - 10;
+  const body = i < 0 ? esc(t) : `${esc(t.slice(0, i))}√<tspan text-decoration="overline">${esc(t.slice(i + 1))}</tspan>`;
+  return `<text x="${x}" y="${y}" fill="#ffd166" font-size="14" font-weight="800" text-anchor="middle" stroke="#0b1026" stroke-width="4" paint-order="stroke">r = ${body}</text>`; };
 const lab = (x, y, t, c = '#fff', fs = 13, anchor = 'middle') => `<text x="${x}" y="${y}" fill="${c}" font-size="${fs}" font-weight="800" text-anchor="${anchor}" stroke="#0b1026" stroke-width="4" paint-order="stroke">${esc(t)}</text>`;
 function starPath(cx, cy, r) { let d = ''; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .45 : r; d += (i ? 'L' : 'M') + (cx + rr * Math.cos(a)).toFixed(1) + ' ' + (cy + rr * Math.sin(a)).toFixed(1); } return d + 'Z'; }
 const star = ([x, y], cls = '') => `<path class="star ${cls}" data-x="${x}" data-y="${y}" d="${starPath(X(x), Y(y), 8)}"/>`;
@@ -70,8 +74,8 @@ const T = {
     const g = svg.querySelector('#pv'); if (!g) return;
     if (!v.c) { g.innerHTML = ''; return; }
     const [h, k] = v.c, r = v.r2 ? Math.sqrt(v.r2) : 0, hx = X(h + (r || 2)), hy = Y(k);
-    g.innerHTML = (r ? ring(h, k, v.r2, '#ffffff', 'stroke-width="2" stroke-dasharray="5 4" opacity=".85"') + `<line x1="${X(h)}" y1="${Y(k)}" x2="${hx}" y2="${hy}" stroke="#ffd166" stroke-width="2"/>` + lab((X(h) + hx) / 2, hy - 8, 'r = ' + sqrtTxt(v.r2), '#ffd166', 13) : `<line x1="${X(h)}" y1="${Y(k)}" x2="${hx}" y2="${hy}" stroke="#ffd166" stroke-width="1.5" stroke-dasharray="3 3"/>`)
-      + pad([h, k]) + `<circle cx="${hx}" cy="${hy}" r="11" fill="#fff" stroke="#ffd166" stroke-width="3"/>` + lab(X(h), Y(k) + 24, P2([h, k]), '#ffd166', 12);
+    g.innerHTML = (r ? ring(h, k, v.r2, '#ffffff', 'stroke-width="2" stroke-dasharray="5 4" opacity=".85"') + `<line x1="${X(h)}" y1="${Y(k)}" x2="${hx}" y2="${hy}" stroke="#ffd166" stroke-width="2"/>` + rLab(X(h), Y(k + r), v.r2) : `<line x1="${X(h)}" y1="${Y(k)}" x2="${hx}" y2="${hy}" stroke="#ffd166" stroke-width="1.5" stroke-dasharray="3 3"/>`)
+      + pad([h, k]) + `<circle cx="${hx}" cy="${hy}" r="11" fill="#ffffff" fill-opacity=".18" stroke="#ffd166" stroke-width="2.5"/><circle cx="${hx}" cy="${hy}" r="2.5" fill="#ffd166"/>` + lab(X(h), Y(k) + 24, P2([h, k]), '#ffd166', 12);
   },
   animate(svg, J, q, cb) {
     const a = J.ans, fx = svg.querySelector('#fx'), col = J.ok ? COLS[(q.type === 'boss' ? q.step : st.built) % COLS.length] : '#8c93b8', rr = Math.sqrt(a.r2) * U, cx = X(a.h), cy = Y(a.k);

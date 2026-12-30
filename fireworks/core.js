@@ -251,3 +251,37 @@ function showLogin() {
     st.profile = { seat, name: name.slice(0, 10) }; save(); home();
   };
 }
+/* ===== 根號：根號上方的橫線完整蓋住根號內的式子（12/30）=====
+   遊戲畫面（題目、回饋、教學、坐標圖）中的「√…」自動改寫：
+   √(式子) → 橫線蓋住整個式子（括號拿掉）；√18、√a → 橫線蓋住數字或文字 */
+(function(){
+  if(typeof document==='undefined'||typeof MutationObserver==='undefined'||!document.createElement)return;
+  const st=document.createElement('style');
+  st.textContent='.rt{white-space:nowrap}.rt>.rs{margin-right:-.04em}.rt>.rc{display:inline-block;border-top:.075em solid currentColor;line-height:1.05;padding:.08em .06em 0 .04em;margin-top:.02em}';
+  document.head.appendChild(st);
+  // 把一段文字切成 [文字, {rad:被開方式}] 片段
+  function split(s){const out=[];let i=0,buf='';
+    while(i<s.length){const c=s[i];
+      if(c!=='√'){buf+=c;i++;continue;}
+      let j=i+1,inner=null;
+      if(s[j]==='('){let d=0,k=j;for(;k<s.length;k++){if(s[k]==='(')d++;else if(s[k]===')'){d--;if(!d)break;}}
+        if(k<s.length){inner=s.slice(j+1,k);j=k+1;}}
+      else{const m=s.slice(j).match(/^[0-9A-Za-z.²]+/);if(m){inner=m[0];j+=m[0].length;}}
+      if(inner===null){buf+=c;i++;continue;}
+      if(buf)out.push(buf);buf='';out.push({rad:inner});i=j;}
+    if(buf)out.push(buf);return out;}
+  const SVGNS='http://www.w3.org/2000/svg';
+  function fix(node){
+    if(node.nodeType===3){
+      const t=node.nodeValue;if(t.indexOf('√')<0)return;const p=node.parentNode;if(!p||p.closest&&p.closest('.rt,textarea,script,style'))return;
+      const parts=split(t);if(!parts.some(x=>typeof x!=='string'))return;
+      const inSvg=p.namespaceURI===SVGNS;const frag=document.createDocumentFragment();
+      parts.forEach(x=>{if(typeof x==='string'){frag.appendChild(document.createTextNode(x));return;}
+        if(inSvg){const a=document.createElementNS(SVGNS,'tspan');a.textContent='√';const b=document.createElementNS(SVGNS,'tspan');b.setAttribute('text-decoration','overline');b.textContent=x.rad;frag.appendChild(a);frag.appendChild(b);return;}
+        const w=document.createElement('span');w.className='rt';const a=document.createElement('span');a.className='rs';a.textContent='√';const b=document.createElement('span');b.className='rc';b.textContent=x.rad;w.appendChild(a);w.appendChild(b);frag.appendChild(w);});
+      p.replaceChild(frag,node);return;}
+    if(node.nodeType===1){if(node.matches&&node.matches('.rt,textarea,script,style'))return;
+      const w=document.createTreeWalker(node,NodeFilter.SHOW_TEXT);const list=[];while(w.nextNode())if(w.currentNode.nodeValue.indexOf('√')>=0)list.push(w.currentNode);list.forEach(fix);}}
+  const start=()=>{fix(document.body);new MutationObserver(ms=>ms.forEach(m=>{if(m.type==='characterData')fix(m.target);else m.addedNodes.forEach(fix);})).observe(document.body,{childList:true,subtree:true,characterData:true});};
+  if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
+})();
